@@ -80,7 +80,6 @@ export default function ChatInterface() {
     sendMessage,
     setTyping,
     loadMoreMessages,
-    loadConversations,
   } = useChat();
 
   const [inputText, setInputText] = useState('');
