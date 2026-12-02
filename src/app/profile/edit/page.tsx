@@ -154,18 +154,6 @@ function ProfileEditContent() {
       !selectedSkills.includes(s.name)
   );
 
-  const progress = (() => {
-    let score = 0;
-    if (name) score += 15;
-    if (college) score += 15;
-    if (year) score += 10;
-    if (githubUrl) score += 15;
-    if (bio) score += 15;
-    if (selectedSkills.length > 0) score += 15;
-    if (availability) score += 15;
-    return Math.min(100, score);
-  })();
-
   if (loading) {
     return (
       <div className="page" style={{ backgroundColor: '#0b0b12' }}>
