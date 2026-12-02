@@ -47,6 +47,17 @@ export function useConnectionRequests() {
     }
   }, [supabase]);
 
+  // Attach skill names to each request's sender profile
+  const attachSenderSkills = useCallback(async (rows: ConnectionRequest[]): Promise<ConnectionRequest[]> => {
+    return Promise.all(
+      rows.map(async (req) => {
+        if (!req.sender_profile) return req;
+        const skills = await fetchProfileSkillNames(supabase, req.sender_profile.id);
+        return { ...req, sender_profile: { ...req.sender_profile, skills } };
+      })
+    );
+  }, [supabase]);
+
   // Primary loader function
   const loadRequests = useCallback(async () => {
     if (!myProfile) {
@@ -79,21 +90,8 @@ export function useConnectionRequests() {
         throw error;
       }
 
-      // Enriched profiles join manually if needed, but the select query above does it
-      // Let's verify skills are loaded for sender profiles
-      const enrichedRequests = await Promise.all(
-        (data || []).map(async (req: any) => {
-          if (req.sender_profile) {
-            const { data: skillData } = await supabase
-              .from('profile_skills')
-              .select('skills(name)')
-              .eq('profile_id', req.sender_profile.id);
-            const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
-            req.sender_profile.skills = skills;
-          }
-          return req as ConnectionRequest;
-        })
-      );
+      // The join returns sender profiles without skills, so load them separately
+      const enrichedRequests = await attachSenderSkills((data || []) as ConnectionRequest[]);
 
       // If we succeed but the database returned 0 records, check if we need to auto-seed
       if (enrichedRequests.length === 0) {
@@ -124,19 +122,7 @@ export function useConnectionRequests() {
             `);
 
           if (insertedData) {
-            const enrichedSeeds = await Promise.all(
-              insertedData.map(async (req: any) => {
-                if (req.sender_profile) {
-                  const { data: skillData } = await supabase
-                    .from('profile_skills')
-                    .select('skills(name)')
-                    .eq('profile_id', req.sender_profile.id);
-                  const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
-                  req.sender_profile.skills = skills;
-                }
-                return req as ConnectionRequest;
-              })
-            );
+            const enrichedSeeds = await attachSenderSkills(insertedData as ConnectionRequest[]);
             setRequests(enrichedSeeds);
             setIsUsingDb(true);
             setLoading(false);
@@ -184,7 +170,7 @@ export function useConnectionRequests() {
     } finally {
       setLoading(false);
     }
-  }, [myProfile, supabase, fetchOtherProfiles]);
+  }, [myProfile, supabase, fetchOtherProfiles, attachSenderSkills]);
 
   // Load requests initially when profile changes
   useEffect(() => {
