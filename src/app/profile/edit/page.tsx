@@ -406,7 +406,7 @@ function ProfileEditContent() {
                               setSkillSearch('');
                             }}
                           >
-                            + Add "{skillSearch.trim()}" (Custom)
+                            + Add &ldquo;{skillSearch.trim()}&rdquo; (Custom)
                           </motion.button>
                         )}
 
