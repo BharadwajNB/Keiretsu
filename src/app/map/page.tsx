@@ -378,6 +378,8 @@ function MapPageContent() {
                                     src={avatarUrl}
                                     alt={initials}
                                     className={styles.suggestionAvatar}
+                                    loading="lazy"
+                                    decoding="async"
                                   />
                                 ) : (
                                   <div className={styles.suggestionAvatarFallback}>
