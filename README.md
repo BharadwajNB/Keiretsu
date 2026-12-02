@@ -36,9 +36,14 @@ Keiretsu helps you find technically strong people around you—on campus or with
 
 ```
 keiretsu/
-├── public/
+├── public/                 # Static assets, fonts, globe textures
 ├── src/
-├── supabase/
+│   ├── app/                # Next.js App Router pages (map, chat, profile, requests, search)
+│   ├── components/         # UI components grouped by feature
+│   ├── hooks/              # Data hooks (profile, chat, geolocation, nearby users)
+│   └── lib/                # Supabase clients, shared types, geo and skill helpers
+├── supabase/migrations/    # Database schema and RLS policies
+├── .env.example
 ├── package.json
 └── README.md
 ```
