@@ -26,13 +26,7 @@ async function run() {
       console.log(Object.keys(data[0]));
       console.log('First row:', data[0]);
     } else {
-      console.log('RPC returned 0 rows, let\'s fetch schema metadata.');
-      // Query pg_proc
-      const { data: procData, error: procError } = await supabase
-        .from('profiles') // Just using a table query, wait we can't query pg_proc directly via REST unless we have a custom RPC or schema cache.
-        .select('*')
-        .limit(1);
-      console.log('No rows returned, but let\'s look at profile definition.');
+      console.log('RPC returned 0 rows.');
     }
   }
 }
