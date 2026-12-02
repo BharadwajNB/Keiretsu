@@ -159,21 +159,21 @@ export function useProfile() {
         }
       }
 
-      if (allSkills.length === 0) return;
-
-      // Delete existing skills
+      // Delete existing skills (also when the user removed every skill)
       await supabase
         .from('profile_skills')
         .delete()
         .eq('profile_id', profile.id);
 
       // Insert all skills
-      await supabase.from('profile_skills').insert(
-        allSkills.map((s: any) => ({
-          profile_id: profile.id,
-          skill_id: s.id,
-        }))
-      );
+      if (allSkills.length > 0) {
+        await supabase.from('profile_skills').insert(
+          allSkills.map((s: any) => ({
+            profile_id: profile.id,
+            skill_id: s.id,
+          }))
+        );
+      }
 
       await fetchProfile();
     },
