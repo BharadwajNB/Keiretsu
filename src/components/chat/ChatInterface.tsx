@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
 import { useProfile } from '@/hooks/useProfile';
 import { useChat } from '@/hooks/useChat';
 import type { Profile } from '@/lib/types';
