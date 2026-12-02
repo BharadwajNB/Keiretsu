@@ -50,7 +50,7 @@ keiretsu/
 Clone the repository:
 
 ```
-git clone https://github.com/your-username/keiretsu.git
+git clone https://github.com/BharadwajNB/Keiretsu.git
 cd keiretsu
 ```
 
@@ -60,11 +60,10 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env.local` file:
+Copy the example env file and fill in your Supabase project URL and anon key:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
+cp .env.example .env.local
 ```
 
 Run the development server:
@@ -72,6 +71,14 @@ Run the development server:
 ```
 npm run dev
 ```
+
+Other scripts:
+
+| Script | Purpose |
+| --- | --- |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript type check (`tsc --noEmit`) |
 
 ---
 
