@@ -250,9 +250,9 @@ export function useConnectionRequests() {
 
         if (error) throw error;
         return { success: true };
-      } catch (err: any) {
+      } catch (err) {
         console.error('Failed to send request in DB:', err);
-        return { error: err.message || 'Failed to send request' };
+        return { error: err instanceof Error ? err.message : 'Failed to send request' };
       }
     } else {
       // Simulating outgoing request locally
