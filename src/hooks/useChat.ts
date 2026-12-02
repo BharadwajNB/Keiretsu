@@ -41,11 +41,16 @@ export function useChat() {
   const typingChannelRef = useRef<RealtimeChannel | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeOtherProfileIdRef = useRef<string | null>(null);
+  const conversationsRef = useRef<ChatConversation[]>([]);
 
-  // Keep ref in sync with state
+  // Keep refs in sync with state (read from realtime callbacks)
   useEffect(() => {
     activeOtherProfileIdRef.current = activeOtherProfileId;
   }, [activeOtherProfileId]);
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
 
   // =========================================================================
   // Load conversation list
@@ -420,24 +425,30 @@ export function useChat() {
             markAsRead(newMsg.sender_profile_id);
           }
 
+          // New conversation partner — reload conversations to get their profile.
+          // Decided outside the state updater, since updaters must stay pure.
+          const isKnownPartner = conversationsRef.current.some(
+            c => c.otherProfile.id === newMsg.sender_profile_id
+          );
+          if (!isKnownPartner) {
+            loadConversations();
+            return;
+          }
+
           // Update conversation list
           setConversations(prev => {
             const idx = prev.findIndex(c => c.otherProfile.id === newMsg.sender_profile_id);
-            if (idx >= 0) {
-              const updated = [...prev];
-              const isActive = activeOtherProfileIdRef.current === newMsg.sender_profile_id;
-              updated[idx] = {
-                ...updated[idx],
-                lastMessage: newMsg,
-                unreadCount: isActive ? 0 : updated[idx].unreadCount + 1,
-              };
-              // Move to top
-              const [conv] = updated.splice(idx, 1);
-              return [conv, ...updated];
-            }
-            // New conversation partner — reload conversations to get their profile
-            loadConversations();
-            return prev;
+            if (idx < 0) return prev;
+            const updated = [...prev];
+            const isActive = activeOtherProfileIdRef.current === newMsg.sender_profile_id;
+            updated[idx] = {
+              ...updated[idx],
+              lastMessage: newMsg,
+              unreadCount: isActive ? 0 : updated[idx].unreadCount + 1,
+            };
+            // Move to top
+            const [conv] = updated.splice(idx, 1);
+            return [conv, ...updated];
           });
         }
       )
