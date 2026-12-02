@@ -351,7 +351,7 @@ export function useChat() {
 
               const tempConv: ChatConversation = {
                 otherProfile: { ...p, skills },
-                lastMessage: null as any,
+                lastMessage: null,
                 unreadCount: 0,
               };
 
