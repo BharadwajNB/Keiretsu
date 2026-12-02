@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchProfileSkillNames } from '@/lib/profileSkills';
 import { useProfile } from './useProfile';
 import type { ChatMessage, ChatConversation, Profile } from '@/lib/types';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -119,12 +120,7 @@ export function useChat() {
       // Fetch skills for each profile
       const enrichedProfiles: Profile[] = [];
       for (const p of (profiles || [])) {
-        const { data: skillData } = await supabase
-          .from('profile_skills')
-          .select('skills(name)')
-          .eq('profile_id', p.id);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
+        const skills = await fetchProfileSkillNames(supabase, p.id);
         enrichedProfiles.push({ ...p, skills });
       }
 
