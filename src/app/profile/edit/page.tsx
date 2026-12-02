@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useProfile } from '@/hooks/useProfile';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useSkills } from '@/hooks/useSkills';
@@ -44,8 +44,6 @@ type TabId = typeof TABS[number]['id'];
 
 function ProfileEditContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isWelcome = searchParams.get('welcome') === 'true';
   const { profile, loading, updateProfile, updateLocation, updateSkills } = useProfile();
   const { latitude, longitude, requestLocation, permissionState } = useGeolocation();
   const { skills: allSkills } = useSkills();
