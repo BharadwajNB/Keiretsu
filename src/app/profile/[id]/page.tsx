@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import Navbar from '@/components/layout/Navbar';
 import { AVAILABILITY_LABELS } from '@/lib/types';
 import type { Profile } from '@/lib/types';
-import { MapPin, ExternalLink, Building2, Calendar, MessageCircle, Map, Edit3, Clock, ArrowLeft } from 'lucide-react';
+import { MapPin, ExternalLink, Building2, Calendar, MessageCircle, Edit3, Clock, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import GitHubCard from '@/components/profile/GitHubCard';
