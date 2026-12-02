@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchProfileSkillNames } from '@/lib/profileSkills';
 import type { Profile } from '@/lib/types';
 
 function parseWkbPoint(wkbHex: string): { lat: number; lng: number } | null {
@@ -46,14 +47,7 @@ export function useProfile() {
         .single();
 
       if (data && !error) {
-        // Fetch skills
-        const { data: skillData } = await supabase
-          .from('profile_skills')
-          .select('skills(name)')
-          .eq('profile_id', data.id);
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
+        const skills = await fetchProfileSkillNames(supabase, data.id);
 
         let latitude: number | undefined = undefined;
         let longitude: number | undefined = undefined;
