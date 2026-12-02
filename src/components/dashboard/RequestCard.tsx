@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X, Rocket, Users, Code, Cpu } from 'lucide-react';
+import { Check, Rocket, Users, Code, Cpu } from 'lucide-react';
 import styles from './RequestCard.module.css';
 
 export interface RequestData {
