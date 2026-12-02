@@ -3,9 +3,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useProfile } from './useProfile';
-import type { ConnectionRequest, Profile } from '@/lib/types';
+import type { CollabIntent, ConnectionRequest, Profile } from '@/lib/types';
 
-const MOCK_INTENTS = ['startup', 'hackathon', 'opensource', 'aiml'] as const;
+const MOCK_INTENTS: readonly CollabIntent[] = ['startup', 'hackathon', 'opensource', 'aiml'];
 const MOCK_MESSAGES = [
   "Hey! I saw your profile and your projects. I'm building a new venture and would love to collaborate on the tech side.",
   "Working on a submission for the upcoming hackathon. We need someone strong in frontend/backend. Let's form a team!",
@@ -250,7 +250,7 @@ export function useConnectionRequests() {
   }, [myProfile, isUsingDb, supabase]);
 
   // Action: Send a new connection request
-  const sendRequest = useCallback(async (receiverProfileId: string, intent: 'startup' | 'hackathon' | 'opensource' | 'aiml', message: string) => {
+  const sendRequest = useCallback(async (receiverProfileId: string, intent: CollabIntent, message: string) => {
     if (!myProfile) return { error: 'You must have a profile setup to connect' };
 
     if (isUsingDb) {
