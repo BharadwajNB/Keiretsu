@@ -12,7 +12,13 @@ interface GlobeViewProps {
   universities: UniversityNode[];
 }
 
-const COUNTRY_LABELS = [
+interface CountryLabel {
+  lat: number;
+  lng: number;
+  label: string;
+}
+
+const COUNTRY_LABELS: CountryLabel[] = [
   { lat: 20.5937, lng: 78.9629, label: 'INDIA' },
   { lat: 35.8617, lng: 104.1954, label: 'CHINA' },
   { lat: 61.5240, lng: 105.3188, label: 'RUSSIA' },
@@ -157,9 +163,9 @@ export default function GlobeView({ onNodeClick, universities }: GlobeViewProps)
           
           // Country text labels
           labelsData={COUNTRY_LABELS}
-          labelLat={d => (d as any).lat}
-          labelLng={d => (d as any).lng}
-          labelText={d => (d as any).label}
+          labelLat={d => (d as CountryLabel).lat}
+          labelLng={d => (d as CountryLabel).lng}
+          labelText={d => (d as CountryLabel).label}
           labelSize={1.2}
           labelDotRadius={0.1}
           labelAltitude={0.015}
