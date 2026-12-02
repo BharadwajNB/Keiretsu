@@ -43,19 +43,6 @@ function parseWkbPoint(wkbHex: string): { lat: number; lng: number } | null {
   }
 }
 
-/**
- * Adds a small random offset to coordinates so overlapping markers
- * spread out visually inside the community circle.
- */
-function jitterCoord(lat: number, lng: number, index: number): { lat: number; lng: number } {
-  const angle = (index * 135) * (Math.PI / 180);
-  const radius = 0.005 + (index * 0.002); // ~550m base + 220m incremental
-  return {
-    lat: lat + radius * Math.cos(angle),
-    lng: lng + radius * Math.sin(angle),
-  };
-}
-
 function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Radius of the earth in km
   const dLat = (lat2 - lat1) * (Math.PI / 180);
