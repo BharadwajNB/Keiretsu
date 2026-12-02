@@ -37,6 +37,8 @@ function ProfileSkeleton() {
 }
 
 // ---- Main Page ---------------------------------------------------------------
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default function ProfilePage() {
   const params = useParams();
   const id = params?.id as string;
@@ -66,15 +68,11 @@ export default function ProfilePage() {
 
   const supabase = useMemo(() => createClient(), []);
 
-  useEffect(() => {
-    if (!id) return;
+  // Malformed IDs can never match a profile, so skip the query and show not-found
+  const isValidId = !!id && UUID_REGEX.test(id);
 
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(id)) {
-      setProfile(null);
-      setLoading(false);
-      return;
-    }
+  useEffect(() => {
+    if (!isValidId) return;
 
     let cancelled = false;
 
@@ -112,7 +110,7 @@ export default function ProfilePage() {
 
     fetchProfile();
     return () => { cancelled = true; };
-  }, [id, supabase, refreshKey]);
+  }, [id, isValidId, supabase, refreshKey]);
 
   useEffect(() => {
     const channel = new BroadcastChannel('profile-updates');
@@ -184,7 +182,7 @@ export default function ProfilePage() {
   }, [myProfile, id, showConnectModal, supabase]);
 
   // ---- Loading ---------------------------------------------------------------
-  if (loading) {
+  if (isValidId && loading) {
     return (
       <div className="page">
         <Navbar />
@@ -202,7 +200,7 @@ export default function ProfilePage() {
   }
 
   // ---- Not Found -------------------------------------------------------------
-  if (!profile) {
+  if (!isValidId || !profile) {
     return (
       <div className="page">
         <Navbar />
