@@ -4,8 +4,8 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send, Plus, Image as ImageIcon, Paperclip, Smile,
-  Rocket, Users, Code, Cpu, MoreVertical, Phone, Video,
-  Zap, Shield, Target, Sparkles, MessageCircle, Check, CheckCheck, ChevronUp, ArrowLeft
+  Users, MoreVertical, Phone, Video,
+  Shield, Sparkles, MessageCircle, Check, CheckCheck, ChevronUp, ArrowLeft
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -124,16 +124,6 @@ export default function ChatInterface() {
     setInputText('');
     setTimeout(() => inputRef.current?.focus(), 150);
   }, [openConversation]);
-
-  const getProjectIcon = (type: string) => {
-    switch (type) {
-      case 'startup': return <Rocket size={14} />;
-      case 'hackathon': return <Zap size={14} />;
-      case 'opensource': return <Code size={14} />;
-      case 'aiml': return <Cpu size={14} />;
-      default: return <Target size={14} />;
-    }
-  };
 
   return (
     <div className={styles.wrapper}>
