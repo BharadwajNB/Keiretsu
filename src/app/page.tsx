@@ -68,7 +68,7 @@ export default function Home({ defaultShowLogin = false }: { defaultShowLogin?: 
     return () => clearTimeout(timer);
   }, []);
 
-  const handleNodeClick = useCallback((node: UniversityNode, position?: { x: number; y: number }) => {
+  const handleNodeClick = useCallback((node: UniversityNode) => {
     const el = heroRightRef.current;
     if (!el) return;
 
