@@ -84,11 +84,13 @@ export interface ChatConversation {
   unreadCount: number;
 }
 
+export type CollabIntent = 'startup' | 'hackathon' | 'opensource' | 'aiml';
+
 export interface ConnectionRequest {
   id: string;
   sender_id: string;
   receiver_id: string;
-  intent: 'startup' | 'hackathon' | 'opensource' | 'aiml';
+  intent: CollabIntent;
   message?: string;
   status: 'pending' | 'accepted' | 'declined';
   created_at: string;
