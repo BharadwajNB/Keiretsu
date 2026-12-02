@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { Profile, NearbyUserParams } from '@/lib/types';
+import { parseWkbPoint } from '@/lib/geo';
 
 interface PostgrestProfile {
   id: string;
@@ -22,26 +23,6 @@ interface PostgrestProfile {
   }>;
   created_at: string;
   updated_at: string;
-}
-
-function parseWkbPoint(wkbHex: string): { lat: number; lng: number } | null {
-  if (!wkbHex || wkbHex.length < 50) return null;
-  const xHex = wkbHex.slice(18, 34);
-  const yHex = wkbHex.slice(34, 50);
-
-  const hexToDouble = (hex: string) => {
-    const bytes = new Uint8Array(hex.match(/[\da-f]{2}/gi)!.map(h => parseInt(h, 16)));
-    const view = new DataView(bytes.buffer);
-    return view.getFloat64(0, true);
-  };
-
-  try {
-    const lng = hexToDouble(xHex);
-    const lat = hexToDouble(yHex);
-    return { lat, lng };
-  } catch {
-    return null;
-  }
 }
 
 function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
