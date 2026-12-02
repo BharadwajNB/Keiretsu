@@ -374,6 +374,8 @@ function MapPageContent() {
                             >
                               <div className={styles.suggestionAvatarWrapper}>
                                 {avatarUrl ? (
+                                  // Avatars may be data URLs or any host, so next/image cannot optimize them
+                                  // eslint-disable-next-line @next/next/no-img-element
                                   <img
                                     src={avatarUrl}
                                     alt={initials}
