@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Rocket, Users, Code, Cpu, Send, X } from 'lucide-react';
 import { useConnectionRequests } from '@/hooks/useConnectionRequests';
+import type { CollabIntent } from '@/lib/types';
 import styles from './ConnectModal.module.css';
 
 interface ConnectModalProps {
@@ -13,7 +14,7 @@ interface ConnectModalProps {
   recipientId: string;
 }
 
-const COLLAB_INTENTS = [
+const COLLAB_INTENTS: { id: CollabIntent; label: string; icon: typeof Rocket }[] = [
   { id: 'startup', label: 'Startup Idea', icon: Rocket },
   { id: 'hackathon', label: 'Hackathon Team', icon: Users },
   { id: 'opensource', label: 'Open Source', icon: Code },
@@ -21,7 +22,7 @@ const COLLAB_INTENTS = [
 ];
 
 export default function ConnectModal({ isOpen, onClose, recipientName, recipientId }: ConnectModalProps) {
-  const [selectedIntent, setSelectedIntent] = useState<string | null>(null);
+  const [selectedIntent, setSelectedIntent] = useState<CollabIntent | null>(null);
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -53,7 +54,7 @@ export default function ConnectModal({ isOpen, onClose, recipientName, recipient
   const handleSend = async () => {
     if (!selectedIntent) return;
     setIsSending(true);
-    const res = await sendRequest(recipientId, selectedIntent as any, message);
+    const res = await sendRequest(recipientId, selectedIntent, message);
     setIsSending(false);
     if (res.success) {
       setIsSuccess(true);
