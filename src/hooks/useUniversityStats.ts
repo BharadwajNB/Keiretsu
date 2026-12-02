@@ -7,33 +7,11 @@ import {
   findUniversityCoord,
   type UniversityNode,
 } from '@/lib/universityData';
+import { parseWkbPoint } from '@/lib/geo';
 
 interface SkillJoinRow {
   profile_id: string;
   skills: { name: string } | { name: string }[] | null;
-}
-
-/**
- * Decodes PostGIS geometry point hex string into lat/lng coordinates.
- */
-function parseWkbPoint(wkbHex: string): { lat: number; lng: number } | null {
-  if (!wkbHex || wkbHex.length < 50) return null;
-  const xHex = wkbHex.slice(18, 34);
-  const yHex = wkbHex.slice(34, 50);
-
-  const hexToDouble = (hex: string) => {
-    const bytes = new Uint8Array(hex.match(/[\da-f]{2}/gi)!.map(h => parseInt(h, 16)));
-    const view = new DataView(bytes.buffer);
-    return view.getFloat64(0, true);
-  };
-
-  try {
-    const lng = hexToDouble(xHex);
-    const lat = hexToDouble(yHex);
-    return { lat, lng };
-  } catch {
-    return null;
-  }
 }
 
 async function fetchUniversityNodes(): Promise<UniversityNode[]> {
