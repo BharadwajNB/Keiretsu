@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { GeolocationState } from '@/lib/types';
+import { haversineMeters } from '@/lib/geo';
 
 interface UseGeolocationOptions {
   /** If true, uses watchPosition for continuous updates instead of one-shot getCurrentPosition */
@@ -10,24 +11,6 @@ interface UseGeolocationOptions {
   minDistanceMeters?: number;
   /** Minimum time in ms between emitting new coordinates */
   minIntervalMs?: number;
-}
-
-/**
- * Haversine distance between two coordinates in meters.
- * Used for GPS jitter debouncing — skips updates where the user hasn't actually moved.
- */
-function haversineDistance(
-  lat1: number, lng1: number,
-  lat2: number, lng2: number
-): number {
-  const R = 6371000; // Earth radius in meters
-  const toRad = (deg: number) => deg * (Math.PI / 180);
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export function useGeolocation(options: UseGeolocationOptions = {}) {
@@ -56,7 +39,7 @@ export function useGeolocation(options: UseGeolocationOptions = {}) {
 
       // Jitter debounce: skip if we haven't moved enough or enough time hasn't passed
       if (lastEmitRef.current) {
-        const dist = haversineDistance(
+        const dist = haversineMeters(
           lastEmitRef.current.lat, lastEmitRef.current.lng,
           latitude, longitude
         );
