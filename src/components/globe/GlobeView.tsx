@@ -18,6 +18,14 @@ interface CountryLabel {
   label: string;
 }
 
+interface CountryFeature {
+  properties?: { ISO_A2?: string };
+}
+
+interface CountryCollection {
+  features: CountryFeature[];
+}
+
 const COUNTRY_LABELS: CountryLabel[] = [
   { lat: 20.5937, lng: 78.9629, label: 'INDIA' },
   { lat: 35.8617, lng: 104.1954, label: 'CHINA' },
@@ -50,8 +58,7 @@ export default function GlobeView({ onNodeClick, universities }: GlobeViewProps)
   const globeRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [countries, setCountries] = useState<any>({ features: [] });
+  const [countries, setCountries] = useState<CountryCollection>({ features: [] });
 
   useEffect(() => {
     const el = containerRef.current;
@@ -155,7 +162,7 @@ export default function GlobeView({ onNodeClick, universities }: GlobeViewProps)
           atmosphereAltitude={0.1}
           
           // Vector Polygons instead of image
-          polygonsData={(countries?.features || []).filter((d: any) => d?.properties?.ISO_A2 !== 'AQ')}
+          polygonsData={countries.features.filter((d) => d.properties?.ISO_A2 !== 'AQ')}
           polygonAltitude={0.005}
           polygonCapColor={() => '#111111'}
           polygonSideColor={() => '#000000'}
