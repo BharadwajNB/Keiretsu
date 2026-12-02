@@ -6,7 +6,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useSkills } from '@/hooks/useSkills';
 import type { AvailabilityStatus } from '@/lib/types';
-import { ArrowLeft, Globe, Save, Briefcase, Code, MapPin, X, User, Activity, Zap, Upload, Trash2, Plus, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Globe, Save, Briefcase, Code, MapPin, X, User, Upload, Trash2, Plus, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './page.module.css';
 import Navbar from '@/components/layout/Navbar';
