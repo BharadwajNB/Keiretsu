@@ -1,7 +1,13 @@
 const { createClient } = require('@supabase/supabase-js');
 
-const supabaseUrl = 'https://opsiaxzrdyebecmeydzs.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wc2lheHpyZHllYmVjbWV5ZHpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5OTUxMTgsImV4cCI6MjA5MzU3MTExOH0.r9lo9dxx8dQW7UD2fQWddtcQ4-QCCKWT-CzvFCDUqNw';
+// Run with: node --env-file=.env.local check_rpc_definition.js
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  console.error('Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  process.exit(1);
+}
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
