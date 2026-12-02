@@ -16,6 +16,7 @@ import styles from './page.module.css';
 import ConnectModal from '@/components/profile/ConnectModal';
 import type { ConnectionRequest } from '@/lib/types';
 import { parseWkbPoint } from '@/lib/geo';
+import { fetchProfileSkillNames } from '@/lib/profileSkills';
 
 // ---- Skeleton ----------------------------------------------------------------
 function ProfileSkeleton() {
@@ -88,13 +89,7 @@ export default function ProfilePage() {
         if (cancelled) return;
 
         if (data) {
-          const { data: skillData } = await supabase
-            .from('profile_skills')
-            .select('skills(name)')
-            .eq('profile_id', data.id);
-
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
+          const skills = await fetchProfileSkillNames(supabase, data.id);
 
           let latitude: number | undefined = undefined;
           let longitude: number | undefined = undefined;
