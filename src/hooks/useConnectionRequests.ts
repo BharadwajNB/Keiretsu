@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useProfile } from './useProfile';
+import { fetchProfileSkillNames } from '@/lib/profileSkills';
 import type { CollabIntent, ConnectionRequest, Profile } from '@/lib/types';
 
 const MOCK_INTENTS: readonly CollabIntent[] = ['startup', 'hackathon', 'opensource', 'aiml'];
@@ -33,12 +34,8 @@ export function useConnectionRequests() {
 
       // Fetch skills for each profile to make it realistic
       const enriched = await Promise.all(
-        data.map(async (p: any) => {
-          const { data: skillData } = await supabase
-            .from('profile_skills')
-            .select('skills(name)')
-            .eq('profile_id', p.id);
-          const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
+        (data as Profile[]).map(async (p) => {
+          const skills = await fetchProfileSkillNames(supabase, p.id);
           return { ...p, skills };
         })
       );
