@@ -50,9 +50,10 @@ export function useChat() {
   // =========================================================================
   // Load conversation list
   // =========================================================================
-  const loadConversations = useCallback(async () => {
-    if (!myProfile) return;
-    setLoadingConversations(true);
+  // Fetches and sorts conversations without touching state, so it can be
+  // awaited from an effect and the result applied in a callback.
+  const fetchConversations = useCallback(async (): Promise<ChatConversation[] | null> => {
+    if (!myProfile) return null;
 
     try {
       // Fetch all messages involving the current user, newest first
@@ -106,11 +107,7 @@ export function useChat() {
 
       // Fetch profiles for all conversation partners
       const otherIds = Array.from(convMap.keys());
-      if (otherIds.length === 0) {
-        setConversations([]);
-        setLoadingConversations(false);
-        return;
-      }
+      if (otherIds.length === 0) return [];
 
       const { data: profiles } = await supabase
         .from('profiles')
@@ -143,13 +140,20 @@ export function useChat() {
         return timeB - timeA;
       });
 
-      setConversations(convs);
+      return convs;
     } catch (err) {
       console.error('Failed to load conversations:', err);
-    } finally {
-      setLoadingConversations(false);
+      return null;
     }
   }, [myProfile, supabase]);
+
+  const loadConversations = useCallback(async () => {
+    if (!myProfile) return;
+    setLoadingConversations(true);
+    const convs = await fetchConversations();
+    if (convs) setConversations(convs);
+    setLoadingConversations(false);
+  }, [myProfile, fetchConversations]);
 
   // =========================================================================
   // Load messages for a specific conversation
@@ -467,10 +471,15 @@ export function useChat() {
   // Initial load
   // =========================================================================
   useEffect(() => {
-    if (myProfile) {
-      loadConversations();
-    }
-  }, [myProfile, loadConversations]);
+    if (!myProfile) return;
+    let cancelled = false;
+    fetchConversations().then((convs) => {
+      if (cancelled) return;
+      if (convs) setConversations(convs);
+      setLoadingConversations(false);
+    });
+    return () => { cancelled = true; };
+  }, [myProfile, fetchConversations]);
 
   // =========================================================================
   // Cleanup
