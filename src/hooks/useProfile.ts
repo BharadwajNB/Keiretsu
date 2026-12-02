@@ -5,6 +5,11 @@ import { createClient } from '@/lib/supabase/client';
 import { fetchProfileSkillNames } from '@/lib/profileSkills';
 import type { Profile } from '@/lib/types';
 
+interface SkillRow {
+  id: string;
+  name: string;
+}
+
 function parseWkbPoint(wkbHex: string): { lat: number; lng: number } | null {
   if (!wkbHex || wkbHex.length < 50) return null;
   const xHex = wkbHex.slice(18, 34);
@@ -139,7 +144,7 @@ export function useProfile() {
         .in('name', skillNames);
 
       let allSkills = existingSkills || [];
-      const existingNames = allSkills.map((s: any) => s.name.toLowerCase());
+      const existingNames = allSkills.map((s: SkillRow) => s.name.toLowerCase());
       
       // Find which ones are missing (case insensitive)
       const missingNames = skillNames.filter((name) => !existingNames.includes(name.toLowerCase()));
@@ -168,7 +173,7 @@ export function useProfile() {
       // Insert all skills
       if (allSkills.length > 0) {
         await supabase.from('profile_skills').insert(
-          allSkills.map((s: any) => ({
+          allSkills.map((s: SkillRow) => ({
             profile_id: profile.id,
             skill_id: s.id,
           }))
