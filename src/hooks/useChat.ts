@@ -194,6 +194,21 @@ export function useChat() {
   }, [myProfile, supabase]);
 
   // =========================================================================
+  // Typing indicators (Supabase Realtime Broadcast — ephemeral)
+  // =========================================================================
+  const broadcastTyping = useCallback((otherProfileId: string, isTyping: boolean) => {
+    if (!myProfile) return;
+    const key = conversationKey(myProfile.id, otherProfileId);
+    const channel = supabase.channel(`typing:${key}`);
+
+    channel.send({
+      type: 'broadcast',
+      event: 'typing',
+      payload: { profileId: myProfile.id, isTyping },
+    });
+  }, [myProfile, supabase]);
+
+  // =========================================================================
   // Send a message
   // =========================================================================
   const sendMessage = useCallback(async (receiverProfileId: string, content: string) => {
@@ -239,7 +254,7 @@ export function useChat() {
       console.error('Failed to send message:', err);
       return { error: message };
     }
-  }, [myProfile, supabase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [myProfile, supabase, broadcastTyping]);
 
   // =========================================================================
   // Mark messages as read
@@ -274,21 +289,6 @@ export function useChat() {
     } catch (err) {
       console.error('Failed to mark messages as read:', err);
     }
-  }, [myProfile, supabase]);
-
-  // =========================================================================
-  // Typing indicators (Supabase Realtime Broadcast — ephemeral)
-  // =========================================================================
-  const broadcastTyping = useCallback((otherProfileId: string, isTyping: boolean) => {
-    if (!myProfile) return;
-    const key = conversationKey(myProfile.id, otherProfileId);
-    const channel = supabase.channel(`typing:${key}`);
-
-    channel.send({
-      type: 'broadcast',
-      event: 'typing',
-      payload: { profileId: myProfile.id, isTyping },
-    });
   }, [myProfile, supabase]);
 
   const setTyping = useCallback((otherProfileId: string) => {
