@@ -338,12 +338,7 @@ export function useChat() {
               .single();
 
             if (p) {
-              const { data: skillData } = await supabase
-                .from('profile_skills')
-                .select('skills(name)')
-                .eq('profile_id', p.id);
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              const skills = skillData?.map((s: any) => s.skills?.name).filter(Boolean) || [];
+              const skills = await fetchProfileSkillNames(supabase, p.id);
 
               const tempConv: ChatConversation = {
                 otherProfile: { ...p, skills },
