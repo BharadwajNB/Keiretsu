@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useProfile } from '@/hooks/useProfile';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useSkills } from '@/hooks/useSkills';
-import { AVAILABILITY_LABELS } from '@/lib/types';
 import type { AvailabilityStatus } from '@/lib/types';
 import { ArrowLeft, Globe, Save, Briefcase, Code, MapPin, X, User, Activity, Zap, Upload, Trash2, Plus, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
