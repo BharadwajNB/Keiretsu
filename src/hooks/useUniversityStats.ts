@@ -8,6 +8,11 @@ import {
   type UniversityNode,
 } from '@/lib/universityData';
 
+interface SkillJoinRow {
+  profile_id: string;
+  skills: { name: string } | { name: string }[] | null;
+}
+
 /**
  * Decodes PostGIS geometry point hex string into lat/lng coordinates.
  */
@@ -115,9 +120,9 @@ export function useUniversityStats() {
           .select('profile_id, skills(name)')
           .in('profile_id', allMatchedIds);
 
-        for (const row of skillData || []) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const skillName = (row as any).skills?.name;
+        for (const row of (skillData || []) as SkillJoinRow[]) {
+          const joined = Array.isArray(row.skills) ? row.skills[0] : row.skills;
+          const skillName = joined?.name;
           const coordId = profileToCoordId.get(row.profile_id);
           if (!skillName || !coordId) continue;
 
